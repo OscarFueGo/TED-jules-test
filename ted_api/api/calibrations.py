@@ -1,11 +1,17 @@
-import json
 import asyncio
-
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
+from typing import List
+from fastapi import APIRouter, Request
 from fastapi.responses import StreamingResponse
-from fastapi import APIRouter,Request,Response
+from pydantic import BaseModel
+from calibrations.calibrations import getDirsByPrefix, insertDay, queryCalib
 
-from calibrations.calibrations import getDirsByPrefix,insertDay, queryCalib
+# Pydantic model for calibration data
+class CalibrationData(BaseModel):
+    time: datetime
+    key: str
+    value: float
 
 router = APIRouter(
     prefix="/calibrations",
@@ -13,6 +19,7 @@ router = APIRouter(
 )
 
 calib_executor = ThreadPoolExecutor(max_workers=2)
+
 @router.get("/load/{prefix}")
 async def load_prefix(prefix: str):
     async def event_generator():
@@ -30,18 +37,12 @@ async def load_prefix(prefix: str):
 
     return StreamingResponse(event_generator(), media_type="text/event-stream")
 
-@router.get("/query")
+@router.get("/query", response_model=List[CalibrationData])
 async def get_data(request: Request):
-    date =  request.query_params.get("date")
-    key =  request.query_params.get("key")
-    data = queryCalib(date,key)
-    json_ready = [
-        {
-            "time": row[0].isoformat(),
-            "key": row[1],
-            "value": row[2]
-        }
+    date = request.query_params.get("date")
+    key = request.query_params.get("key")
+    data = queryCalib(date, key)
+    return [
+        CalibrationData(time=row[0], key=row[1], value=row[2])
         for row in data
     ]
-    json_str = json.dumps(json_ready)
-    return Response(json_str)

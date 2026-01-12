@@ -246,16 +246,10 @@ services:
       start_period: 5s
   
   ted-api:
-    container_name: ted-api
     hostname: "ted-api"
     build:
       context: ./ted_api
       dockerfile: Dockerfile
-      args:
-        - USER=${USER}
-        - UID=${U_ID}
-        - GROUP=${GROUP}
-        - GID=${G_ID}
     image: ted-api:0.1
     environment:
       EPICS_CA_AUTO_ADDR_LIST: ${CA_AUTO_ADDR_LIST}
@@ -264,17 +258,28 @@ services:
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
       MYSQL_DATABASE: ${MYSQL_DATABASE}
       MYSQL_HOST: ${MYSQL_HOST}
-    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+    command: uvicorn main:app --host 0.0.0.0 --port 8000
     restart: unless-stopped
-    network_mode: "host"
+    networks:
+      - ted-api-network
+    ports:
+      - "8000:8000"
     volumes:
-      - ./ted_api:/ted_api/
       - /gemsoft/var/calibrations:/calibrations:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/docs"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
     logging:
       driver: "json-file"
       options:
         max-size: "100m"
         max-file: "1"
+
+networks:
+  ted-api-network:
+    driver: bridge
 #################################################################################################################
   timescaledb:
     image: timescale/timescaledb:latest-pg15
