@@ -1,0 +1,4 @@
+node.name: ls01
+xpack.monitoring.elasticsearch.hosts: [ "${HOST_1}" ]
+xpack.monitoring.enabled: true
+config.reload.automatic: true

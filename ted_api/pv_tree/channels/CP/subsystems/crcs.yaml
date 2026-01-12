@@ -1,0 +1,32 @@
+CRCS:
+  General:
+    Angles:
+      Angular Velocity:
+        codes:
+          - cr:crCurrentVel
+      Current Angle:
+        codes:
+          - cr:crCurrentPos
+      TCS Demand Position:
+        codes:
+          - cr:crDemandPos
+    States:
+      cr:crStateS:
+        codes:
+          - cr:crStateS
+      cr:crCommandS:
+        codes:
+          - cr:crCommandS
+      cr:health.OMSS:
+        codes:
+          - cr:health.OMSS
+  PMAC:
+    PMAC Demand Position:
+      codes:
+        - cr:crPmacDemandPos
+    PMAC Following Error:
+      codes:
+        - cr:crPmacPosError
+    WRAP Following Error:
+      codes:
+        - cr:crCWP:PmacPosError
