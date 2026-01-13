@@ -1,16 +1,5 @@
 FROM elasticsearch:9.1.4
 
-ARG USER
-ARG UID
-
-ARG GID
-ARG GROUP
-
-USER root
-
-RUN groupadd -r -g ${GID} ${GROUP}
-RUN useradd -m -g ${GROUP} -G elasticsearch -s /bin/bash -u ${UID} ${USER}
-
-RUN chown -R ${USER}:${GROUP} /usr/share/elasticsearch
-
-USER ${USER}
+# The base image already creates an 'elasticsearch' user, so we don't need to.
+# We just need to ensure the permissions are correct for the data directory.
+RUN chown -R elasticsearch:elasticsearch /usr/share/elasticsearch/data

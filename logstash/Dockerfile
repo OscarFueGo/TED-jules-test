@@ -1,20 +1,7 @@
 FROM logstash:9.1.4
 
-ARG USER
-ARG UID
-
-ARG GID
-ARG GROUP
-
-USER root
-
-RUN groupadd -r -g ${GID} ${GROUP} && \
-    useradd -m -u ${UID} -g ${GROUP} -G logstash -s /bin/bash ${USER}
-
-RUN chown -R ${USER}:${GROUP} /usr/share/logstash
-
+# The base image already creates a 'logstash' user.
+# We just need to create the necessary directories and ensure the permissions are correct.
 RUN mkdir -p /db/sincedb /db/completed && \
-    chown -R ${USER}:${GROUP} /db && \
+    chown -R logstash:logstash /db && \
     chmod 770 /db
-
-USER ${USER}

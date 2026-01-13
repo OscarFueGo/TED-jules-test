@@ -1,20 +1,21 @@
-FROM python:3.10
-ARG USER
-ARG UID
+# Use a more recent and secure Python base image
+FROM python:3.12-slim
 
-ARG GID
-ARG GROUP
-
+# Set the working directory
 WORKDIR /ted_api
 
+# Create a non-root user
+RUN useradd -m -d /home/tedapi -s /bin/bash tedapi
+
+# Copy the requirements file and install dependencies
 COPY requirements.txt requirements.txt
-RUN pip3 install -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
 
-RUN groupdel -f dialout
-RUN groupdel -f staff
+# Copy the application code
+COPY . .
 
-RUN groupadd -r -g ${GID} ${GROUP}
-RUN useradd -g ${GROUP} -u ${GID} ${GROUP}
-RUN useradd -m -g ${GROUP} -s /bin/bash -u ${UID} ${USER}
+# Change the ownership of the application files
+RUN chown -R tedapi:tedapi /ted_api
 
-USER ${USER}
+# Switch to the non-root user
+USER tedapi
